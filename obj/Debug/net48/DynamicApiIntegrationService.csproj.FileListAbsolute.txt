@@ -1,0 +1,12 @@
+F:\code\Windsurf\WindowsApplication\smartService\DynamicApiIntegrationService\obj\Debug\net48\DynamicApiIntegrationService.csproj.AssemblyReference.cache
+F:\code\Windsurf\WindowsApplication\smartService\DynamicApiIntegrationService\obj\Debug\net48\DynamicApiIntegrationService.GeneratedMSBuildEditorConfig.editorconfig
+F:\code\Windsurf\WindowsApplication\smartService\DynamicApiIntegrationService\obj\Debug\net48\DynamicApiIntegrationService.AssemblyInfoInputs.cache
+F:\code\Windsurf\WindowsApplication\smartService\DynamicApiIntegrationService\obj\Debug\net48\DynamicApiIntegrationService.AssemblyInfo.cs
+F:\code\Windsurf\WindowsApplication\smartService\DynamicApiIntegrationService\obj\Debug\net48\DynamicApiIntegrationService.csproj.CoreCompileInputs.cache
+F:\code\Windsurf\WindowsApplication\smartService\DynamicApiIntegrationService\bin\Debug\net48\DynamicApiIntegrationService.exe.config
+F:\code\Windsurf\WindowsApplication\smartService\DynamicApiIntegrationService\bin\Debug\net48\DynamicApiIntegrationService.exe
+F:\code\Windsurf\WindowsApplication\smartService\DynamicApiIntegrationService\bin\Debug\net48\DynamicApiIntegrationService.pdb
+F:\code\Windsurf\WindowsApplication\smartService\DynamicApiIntegrationService\bin\Debug\net48\Newtonsoft.Json.dll
+F:\code\Windsurf\WindowsApplication\smartService\DynamicApiIntegrationService\obj\Debug\net48\DynamicA.971C4553.Up2Date
+F:\code\Windsurf\WindowsApplication\smartService\DynamicApiIntegrationService\obj\Debug\net48\DynamicApiIntegrationService.exe
+F:\code\Windsurf\WindowsApplication\smartService\DynamicApiIntegrationService\obj\Debug\net48\DynamicApiIntegrationService.pdb

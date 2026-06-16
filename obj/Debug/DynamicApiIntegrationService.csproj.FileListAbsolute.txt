@@ -1,0 +1,2 @@
+F:\code\Windsurf\WindowsApplication\smartService\DynamicApiIntegrationService\obj\Debug\DynamicApiIntegrationService.csproj.AssemblyReference.cache
+F:\code\Windsurf\WindowsApplication\smartService\DynamicApiIntegrationService\obj\Debug\DynamicApiIntegrationService.csproj.CoreCompileInputs.cache

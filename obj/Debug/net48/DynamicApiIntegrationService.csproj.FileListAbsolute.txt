@@ -10,3 +10,4 @@ F:\code\Windsurf\WindowsApplication\smartService\DynamicApiIntegrationService\bi
 F:\code\Windsurf\WindowsApplication\smartService\DynamicApiIntegrationService\obj\Debug\net48\DynamicA.971C4553.Up2Date
 F:\code\Windsurf\WindowsApplication\smartService\DynamicApiIntegrationService\obj\Debug\net48\DynamicApiIntegrationService.exe
 F:\code\Windsurf\WindowsApplication\smartService\DynamicApiIntegrationService\obj\Debug\net48\DynamicApiIntegrationService.pdb
+F:\code\Windsurf\WindowsApplication\smartService\DynamicApiIntegrationService\obj\Debug\net48\DynamicApiIntegrationService.sourcelink.json

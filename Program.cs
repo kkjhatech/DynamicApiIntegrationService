@@ -1,5 +1,6 @@
 using System;
 using System.Configuration;
+using System.Net;
 using System.ServiceProcess;
 
 namespace DynamicApiIntegrationService
@@ -8,6 +9,8 @@ namespace DynamicApiIntegrationService
     {
         private static void Main()
         {
+            ServicePointManager.Expect100Continue = false;
+            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12 | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls;
             var runAsConsole = string.Equals(
                 ConfigurationManager.AppSettings["RunAsConsole"],
                 "true",

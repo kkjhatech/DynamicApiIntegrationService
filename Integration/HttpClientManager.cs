@@ -26,7 +26,8 @@ namespace DynamicApiIntegrationService.Integration
             string httpMethod,
             string requestBody = null,
             Dictionary<string, string> headers = null,
-            int? timeoutSec = null)
+            int? timeoutSec = null,
+            bool allowRedirect = true)
         {
             var sw = Stopwatch.StartNew();
             var requestedAt = DateTime.UtcNow;
@@ -36,80 +37,109 @@ namespace DynamicApiIntegrationService.Integration
                 return _retryHandler.ExecuteWithRetry(
                     () =>
                     {
-                        var request = (HttpWebRequest)WebRequest.Create(url);
-                        request.Method = httpMethod?.ToUpperInvariant() ?? "GET";
-                        request.ContentType = "application/json";
-                        request.KeepAlive = true;
+                        var currentUrl = url;
+                        var method = httpMethod?.ToUpperInvariant() ?? "GET";
+                        var redirectCount = 0;
+                        const int maxRedirects = 5;
 
-                        if (timeoutSec.HasValue)
+                        while (true)
                         {
-                            request.Timeout = timeoutSec.Value * 1000;
-                            request.ReadWriteTimeout = timeoutSec.Value * 1000;
-                        }
+                            var request = (HttpWebRequest)WebRequest.Create(currentUrl);
+                            request.Method = method;
+                            request.ContentType = "application/json";
+                            request.KeepAlive = true;
+                            request.AllowAutoRedirect = false;
 
-                        if (headers != null)
-                        {
-                            foreach (var header in headers)
+                            if (timeoutSec.HasValue)
                             {
-                                if (string.Equals(header.Key, "Content-Type", StringComparison.OrdinalIgnoreCase))
+                                request.Timeout = timeoutSec.Value * 1000;
+                                request.ReadWriteTimeout = timeoutSec.Value * 1000;
+                            }
+
+                            if (headers != null)
+                            {
+                                foreach (var header in headers)
                                 {
-                                    request.ContentType = header.Value;
+                                    if (string.Equals(header.Key, "Content-Type", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        request.ContentType = header.Value;
+                                    }
+                                    else if (string.Equals(header.Key, "User-Agent", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        request.UserAgent = header.Value;
+                                    }
+                                    else if (string.Equals(header.Key, "Accept", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        request.Accept = header.Value;
+                                    }
+                                    else
+                                    {
+                                        request.Headers[header.Key] = header.Value;
+                                    }
                                 }
-                                else
+                            }
+
+                            if (!string.IsNullOrWhiteSpace(requestBody) &&
+                                (method == "POST" || method == "PUT" || method == "PATCH" || method == "DELETE"))
+                            {
+                                var data = Encoding.UTF8.GetBytes(requestBody);
+                                request.ContentLength = data.Length;
+                                using (var stream = request.GetRequestStream())
                                 {
-                                    request.Headers[header.Key] = header.Value;
+                                    stream.Write(data, 0, data.Length);
                                 }
                             }
-                        }
 
-                        if (!string.IsNullOrWhiteSpace(requestBody) &&
-                            (httpMethod?.Equals("POST", StringComparison.OrdinalIgnoreCase) == true ||
-                             httpMethod?.Equals("PUT", StringComparison.OrdinalIgnoreCase) == true ||
-                             httpMethod?.Equals("PATCH", StringComparison.OrdinalIgnoreCase) == true ||
-                             httpMethod?.Equals("DELETE", StringComparison.OrdinalIgnoreCase) == true))
-                        {
-                            var data = Encoding.UTF8.GetBytes(requestBody);
-                            request.ContentLength = data.Length;
-                            using (var stream = request.GetRequestStream())
+                            HttpWebResponse response = null;
+                            try
                             {
-                                stream.Write(data, 0, data.Length);
+                                response = (HttpWebResponse)request.GetResponse();
                             }
-                        }
-
-                        HttpWebResponse response = null;
-                        try
-                        {
-                            response = (HttpWebResponse)request.GetResponse();
-                        }
-                        catch (WebException ex)
-                        {
-                            response = (HttpWebResponse)ex.Response;
-                            if (response == null)
+                            catch (WebException ex)
                             {
-                                throw;
+                                response = (HttpWebResponse)ex.Response;
+                                if (response == null)
+                                {
+                                    throw;
+                                }
                             }
+
+                            var statusCode = (int)response.StatusCode;
+                            var location = response.Headers["Location"];
+
+                            if (allowRedirect && statusCode >= 300 && statusCode < 400 && !string.IsNullOrWhiteSpace(location) && redirectCount < maxRedirects)
+                            {
+                                currentUrl = location.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+                                    ? location
+                                    : new Uri(new Uri(currentUrl), location).ToString();
+                                redirectCount++;
+                                response.Close();
+
+                                _logger.LogInfo($"Redirect {redirectCount}: {currentUrl}");
+                                continue;
+                            }
+
+                            sw.Stop();
+                            string content;
+                            using (var reader = new StreamReader(response.GetResponseStream(), Encoding.UTF8))
+                            {
+                                content = reader.ReadToEnd();
+                            }
+
+                            var isSuccess = statusCode >= 200 && statusCode < 300;
+                            response.Close();
+
+                            return new ApiResponse
+                            {
+                                IsSuccess = isSuccess,
+                                StatusCode = (HttpStatusCode)statusCode,
+                                Content = content,
+                                ErrorMessage = isSuccess ? null : $"HTTP {statusCode} | {content?.Substring(0, Math.Min(content?.Length ?? 0, 200))}",
+                                DurationMs = sw.ElapsedMilliseconds,
+                                RequestedAt = requestedAt,
+                                RespondedAt = DateTime.UtcNow
+                            };
                         }
-
-                        sw.Stop();
-                        string content;
-                        using (var reader = new StreamReader(response.GetResponseStream(), Encoding.UTF8))
-                        {
-                            content = reader.ReadToEnd();
-                        }
-
-                        var statusCode = response.StatusCode;
-                        var isSuccess = (int)statusCode >= 200 && (int)statusCode < 300;
-                        response.Close();
-
-                        return new ApiResponse
-                        {
-                            IsSuccess = isSuccess,
-                            StatusCode = statusCode,
-                            Content = content,
-                            DurationMs = sw.ElapsedMilliseconds,
-                            RequestedAt = requestedAt,
-                            RespondedAt = DateTime.UtcNow
-                        };
                     },
                     $"HTTP {httpMethod} {url}");
             }

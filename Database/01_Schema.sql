@@ -5,7 +5,7 @@
 -- Execute against your SQL Server database.
 -- ======================================================================
 
--- API Master table: stores third-party API configurations
+-- API Master table: stores third-party API configurations + auth settings
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'API_Master')
 BEGIN
     CREATE TABLE [dbo].[API_Master]
@@ -17,11 +17,28 @@ BEGIN
         [Authentication_Type]  NVARCHAR(50)         NOT NULL DEFAULT 'None',
         [Username]             NVARCHAR(200)        NULL,
         [Password]             NVARCHAR(500)        NULL,
+
+        -- Token cache (updated by the service)
         [Token]                NVARCHAR(2000)       NULL,
         [Token_Expiry]         DATETIME             NULL,
+
+        -- Request body template and headers
         [Request_Body]         NVARCHAR(MAX)        NULL,
         [Header_Details]       NVARCHAR(MAX)        NULL,
         [StoredProcedure_Name] NVARCHAR(200)        NULL,
+
+        -- Auth endpoint configuration (for token acquisition)
+        [Auth_URL]             NVARCHAR(1000)       NULL,
+        [Auth_HTTP_Method]     NVARCHAR(10)         NOT NULL DEFAULT 'POST',
+        [Auth_ClientId]        NVARCHAR(200)        NULL,
+        [Auth_ClientSecret]    NVARCHAR(500)        NULL,
+        [Auth_Scope]           NVARCHAR(500)        NULL,
+        [Auth_GrantType]       NVARCHAR(50)         NULL,
+        [Auth_RequestBody]     NVARCHAR(MAX)        NULL,
+        [Token_Field_Path]     NVARCHAR(200)        NOT NULL DEFAULT 'access_token',
+        [Expiry_Field_Path]    NVARCHAR(200)        NULL,
+
+        -- Service behaviour
         [Polling_Interval_Sec] INT                  NOT NULL DEFAULT 60,
         [Retry_Count]          INT                  NOT NULL DEFAULT 3,
         [Retry_Delay_Ms]       INT                  NOT NULL DEFAULT 1000,
@@ -31,35 +48,7 @@ BEGIN
         [Modified_Date]        DATETIME             NULL,
         CONSTRAINT [PK_API_Master] PRIMARY KEY CLUSTERED ([API_Id])
     );
-    PRINT 'Created table: API_Master';
-END
-GO
-
--- API Authentication config: supports multiple auth mechanisms per API
-IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'API_Authentication')
-BEGIN
-    CREATE TABLE [dbo].[API_Authentication]
-    (
-        [Auth_Id]              INT IDENTITY(1,1)   NOT NULL,
-        [API_Id]               INT                  NOT NULL,
-        [Auth_Type]            NVARCHAR(50)         NOT NULL DEFAULT 'Bearer',
-        [Auth_URL]             NVARCHAR(1000)       NULL,
-        [Auth_HTTP_Method]     NVARCHAR(10)         NOT NULL DEFAULT 'POST',
-        [Auth_Username]        NVARCHAR(200)        NULL,
-        [Auth_Password]        NVARCHAR(500)        NULL,
-        [Auth_ClientId]        NVARCHAR(200)        NULL,
-        [Auth_ClientSecret]    NVARCHAR(500)        NULL,
-        [Auth_Scope]           NVARCHAR(500)        NULL,
-        [Auth_GrantType]       NVARCHAR(50)         NULL,
-        [Auth_RequestBody]     NVARCHAR(MAX)        NULL,
-        [Token_Field_Path]     NVARCHAR(200)        NOT NULL DEFAULT 'access_token',
-        [Expiry_Field_Path]    NVARCHAR(200)        NULL,
-        [Is_Active]            BIT                  NOT NULL DEFAULT 1,
-        CONSTRAINT [PK_API_Authentication] PRIMARY KEY CLUSTERED ([Auth_Id]),
-        CONSTRAINT [FK_API_Authentication_API_Master] 
-            FOREIGN KEY ([API_Id]) REFERENCES [dbo].[API_Master]([API_Id])
-    );
-    PRINT 'Created table: API_Authentication';
+    PRINT 'Created table: API_Master (with auth columns)';
 END
 GO
 

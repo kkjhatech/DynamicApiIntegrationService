@@ -21,10 +21,14 @@ VALUES
 GO
 
 -- Sample API 2: POST API with Bearer Token Authentication
--- Replace with your actual auth API credentials
+-- All auth config is stored directly in API_Master columns
 INSERT INTO [dbo].[API_Master]
     ([API_Name], [API_URL], [HTTP_Method], [Authentication_Type],
      [Request_Body], [Header_Details], [StoredProcedure_Name],
+     [Auth_URL], [Auth_HTTP_Method],
+     [Auth_ClientId], [Auth_ClientSecret],
+     [Auth_Scope], [Auth_GrantType], [Auth_RequestBody],
+     [Token_Field_Path], [Expiry_Field_Path],
      [Polling_Interval_Sec], [Retry_Count], [Retry_Delay_Ms], [Timeout_Sec],
      [Is_Active])
 VALUES
@@ -35,23 +39,12 @@ VALUES
      '{"transactionId": "{TransactionId}", "amount": {Amount}, "currency": "{Currency}", "timestamp": "{Timestamp}"}',
      '{"Accept": "application/json", "Content-Type": "application/json"}',
      'usp_GeneratePaymentData',
+     'https://api.example.com/v1/auth/token', 'POST',
+     'client_id_here', 'client_secret_here',
+     'api_access', 'client_credentials',
+     '{"client_id":"{ClientId}","client_secret":"{ClientSecret}","grant_type":"{GrantType}"}',
+     'access_token', 'expires_in',
      120, 3, 2000, 60, 1);
-GO
-
--- Authentication config for Sample API 2
-INSERT INTO [dbo].[API_Authentication]
-    ([API_Id], [Auth_Type], [Auth_URL], [Auth_HTTP_Method],
-     [Auth_Username], [Auth_Password], [Auth_ClientId], [Auth_ClientSecret],
-     [Auth_Scope], [Auth_GrantType], [Auth_RequestBody],
-     [Token_Field_Path], [Expiry_Field_Path], [Is_Active])
-SELECT
-    [API_Id], 'Bearer', 'https://api.example.com/v1/auth/token', 'POST',
-    'service_user', 'encrypted_password_here', 'client_id_here', 'client_secret_here',
-    'api_access', 'client_credentials',
-    '{"client_id":"{ClientId}","client_secret":"{ClientSecret}","grant_type":"{GrantType}"}',
-    'access_token', 'expires_in', 1
-FROM [dbo].[API_Master]
-WHERE [API_Name] = 'Authenticated Data API';
 GO
 
 -- ======================================================================
@@ -67,8 +60,6 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    -- In a real scenario, this would fetch data from business tables
-    -- and return rows that need to be sent to the API
     SELECT
         @API_Id AS [API_Id],
         (

@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("DynamicApiIntegrationService")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3ce360cb6691d1f2b56624573797dc1f701a7660")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b8ef17791e8c40438924fc4187f50c1f8d8b26d6")]
 [assembly: System.Reflection.AssemblyProductAttribute("DynamicApiIntegrationService")]
 [assembly: System.Reflection.AssemblyTitleAttribute("DynamicApiIntegrationService")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

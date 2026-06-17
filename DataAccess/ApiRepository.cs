@@ -46,6 +46,15 @@ namespace DynamicApiIntegrationService.DataAccess
                             Request_Body = reader.IsDBNull(reader.GetOrdinal("Request_Body")) ? null : reader.GetString(reader.GetOrdinal("Request_Body")),
                             Header_Details = reader.IsDBNull(reader.GetOrdinal("Header_Details")) ? null : reader.GetString(reader.GetOrdinal("Header_Details")),
                             StoredProcedure_Name = reader.IsDBNull(reader.GetOrdinal("StoredProcedure_Name")) ? null : reader.GetString(reader.GetOrdinal("StoredProcedure_Name")),
+                            Auth_URL = reader.IsDBNull(reader.GetOrdinal("Auth_URL")) ? null : reader.GetString(reader.GetOrdinal("Auth_URL")),
+                            Auth_HTTP_Method = reader.GetString(reader.GetOrdinal("Auth_HTTP_Method")),
+                            Auth_ClientId = reader.IsDBNull(reader.GetOrdinal("Auth_ClientId")) ? null : reader.GetString(reader.GetOrdinal("Auth_ClientId")),
+                            Auth_ClientSecret = reader.IsDBNull(reader.GetOrdinal("Auth_ClientSecret")) ? null : reader.GetString(reader.GetOrdinal("Auth_ClientSecret")),
+                            Auth_Scope = reader.IsDBNull(reader.GetOrdinal("Auth_Scope")) ? null : reader.GetString(reader.GetOrdinal("Auth_Scope")),
+                            Auth_GrantType = reader.IsDBNull(reader.GetOrdinal("Auth_GrantType")) ? null : reader.GetString(reader.GetOrdinal("Auth_GrantType")),
+                            Auth_RequestBody = reader.IsDBNull(reader.GetOrdinal("Auth_RequestBody")) ? null : reader.GetString(reader.GetOrdinal("Auth_RequestBody")),
+                            Token_Field_Path = reader.GetString(reader.GetOrdinal("Token_Field_Path")),
+                            Expiry_Field_Path = reader.IsDBNull(reader.GetOrdinal("Expiry_Field_Path")) ? null : reader.GetString(reader.GetOrdinal("Expiry_Field_Path")),
                             Polling_Interval_Sec = reader.GetInt32(reader.GetOrdinal("Polling_Interval_Sec")),
                             Retry_Count = reader.GetInt32(reader.GetOrdinal("Retry_Count")),
                             Retry_Delay_Ms = reader.GetInt32(reader.GetOrdinal("Retry_Delay_Ms")),
@@ -60,42 +69,6 @@ namespace DynamicApiIntegrationService.DataAccess
                 });
 
             return configs;
-        }
-
-        public AuthenticationConfig GetAuthenticationConfig(int apiId)
-        {
-            AuthenticationConfig config = null;
-
-            _sqlHelper.ExecuteReader(
-                "usp_GetAuthenticationConfig",
-                CommandType.StoredProcedure,
-                cmd => { _sqlHelper.AddParameter(cmd, "@API_Id", apiId); },
-                reader =>
-                {
-                    if (reader.Read())
-                    {
-                        config = new AuthenticationConfig
-                        {
-                            Auth_Id = reader.GetInt32(reader.GetOrdinal("Auth_Id")),
-                            API_Id = reader.GetInt32(reader.GetOrdinal("API_Id")),
-                            Auth_Type = reader.GetString(reader.GetOrdinal("Auth_Type")),
-                            Auth_URL = reader.IsDBNull(reader.GetOrdinal("Auth_URL")) ? null : reader.GetString(reader.GetOrdinal("Auth_URL")),
-                            Auth_HTTP_Method = reader.GetString(reader.GetOrdinal("Auth_HTTP_Method")),
-                            Auth_Username = reader.IsDBNull(reader.GetOrdinal("Auth_Username")) ? null : reader.GetString(reader.GetOrdinal("Auth_Username")),
-                            Auth_Password = reader.IsDBNull(reader.GetOrdinal("Auth_Password")) ? null : reader.GetString(reader.GetOrdinal("Auth_Password")),
-                            Auth_ClientId = reader.IsDBNull(reader.GetOrdinal("Auth_ClientId")) ? null : reader.GetString(reader.GetOrdinal("Auth_ClientId")),
-                            Auth_ClientSecret = reader.IsDBNull(reader.GetOrdinal("Auth_ClientSecret")) ? null : reader.GetString(reader.GetOrdinal("Auth_ClientSecret")),
-                            Auth_Scope = reader.IsDBNull(reader.GetOrdinal("Auth_Scope")) ? null : reader.GetString(reader.GetOrdinal("Auth_Scope")),
-                            Auth_GrantType = reader.IsDBNull(reader.GetOrdinal("Auth_GrantType")) ? null : reader.GetString(reader.GetOrdinal("Auth_GrantType")),
-                            Auth_RequestBody = reader.IsDBNull(reader.GetOrdinal("Auth_RequestBody")) ? null : reader.GetString(reader.GetOrdinal("Auth_RequestBody")),
-                            Token_Field_Path = reader.GetString(reader.GetOrdinal("Token_Field_Path")),
-                            Expiry_Field_Path = reader.IsDBNull(reader.GetOrdinal("Expiry_Field_Path")) ? null : reader.GetString(reader.GetOrdinal("Expiry_Field_Path")),
-                            Is_Active = reader.GetBoolean(reader.GetOrdinal("Is_Active"))
-                        };
-                    }
-                });
-
-            return config;
         }
 
         public TokenCacheEntry GetValidToken(int apiId)
@@ -113,7 +86,7 @@ namespace DynamicApiIntegrationService.DataAccess
                         token = new TokenCacheEntry
                         {
                             Token_Id = reader.GetInt32(reader.GetOrdinal("Token_Id")),
-                            API_Id = reader.GetInt32(reader.GetOrdinal("API_Id")),
+                            API_Id = apiId,
                             Access_Token = reader.GetString(reader.GetOrdinal("Access_Token")),
                             Token_Type = reader.IsDBNull(reader.GetOrdinal("Token_Type")) ? null : reader.GetString(reader.GetOrdinal("Token_Type")),
                             Expiry_Utc = reader.IsDBNull(reader.GetOrdinal("Expiry_Utc")) ? (DateTime?)null : reader.GetDateTime(reader.GetOrdinal("Expiry_Utc")),

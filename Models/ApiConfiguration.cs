@@ -17,6 +17,17 @@ namespace DynamicApiIntegrationService.Models
         public string Request_Body { get; set; }
         public string Header_Details { get; set; }
         public string StoredProcedure_Name { get; set; }
+
+        public string Auth_URL { get; set; }
+        public string Auth_HTTP_Method { get; set; }
+        public string Auth_ClientId { get; set; }
+        public string Auth_ClientSecret { get; set; }
+        public string Auth_Scope { get; set; }
+        public string Auth_GrantType { get; set; }
+        public string Auth_RequestBody { get; set; }
+        public string Token_Field_Path { get; set; }
+        public string Expiry_Field_Path { get; set; }
+
         public int Polling_Interval_Sec { get; set; }
         public int Retry_Count { get; set; }
         public int Retry_Delay_Ms { get; set; }
@@ -45,25 +56,6 @@ namespace DynamicApiIntegrationService.Models
                 Headers = new Dictionary<string, string>();
             }
         }
-    }
-
-    public class AuthenticationConfig
-    {
-        public int Auth_Id { get; set; }
-        public int API_Id { get; set; }
-        public string Auth_Type { get; set; }
-        public string Auth_URL { get; set; }
-        public string Auth_HTTP_Method { get; set; }
-        public string Auth_Username { get; set; }
-        public string Auth_Password { get; set; }
-        public string Auth_ClientId { get; set; }
-        public string Auth_ClientSecret { get; set; }
-        public string Auth_Scope { get; set; }
-        public string Auth_GrantType { get; set; }
-        public string Auth_RequestBody { get; set; }
-        public string Token_Field_Path { get; set; }
-        public string Expiry_Field_Path { get; set; }
-        public bool Is_Active { get; set; }
     }
 
     public class RequestDataRecord

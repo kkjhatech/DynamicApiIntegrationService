@@ -28,6 +28,15 @@ BEGIN
         [Request_Body],
         [Header_Details],
         [StoredProcedure_Name],
+        [Auth_URL],
+        [Auth_HTTP_Method],
+        [Auth_ClientId],
+        [Auth_ClientSecret],
+        [Auth_Scope],
+        [Auth_GrantType],
+        [Auth_RequestBody],
+        [Token_Field_Path],
+        [Expiry_Field_Path],
         [Polling_Interval_Sec],
         [Retry_Count],
         [Retry_Delay_Ms],
@@ -38,41 +47,6 @@ BEGIN
     FROM [dbo].[API_Master]
     WHERE [Is_Active] = 1
     ORDER BY [API_Name];
-END
-GO
-
--- ======================================================================
--- usp_GetAuthenticationConfig
--- Purpose: Retrieves authentication configuration for a given API.
--- ======================================================================
-IF EXISTS (SELECT * FROM sys.objects WHERE name = 'usp_GetAuthenticationConfig')
-    DROP PROCEDURE [dbo].[usp_GetAuthenticationConfig];
-GO
-
-CREATE PROCEDURE [dbo].[usp_GetAuthenticationConfig]
-    @API_Id INT
-AS
-BEGIN
-    SET NOCOUNT ON;
-
-    SELECT TOP 1
-        [Auth_Id],
-        [API_Id],
-        [Auth_Type],
-        [Auth_URL],
-        [Auth_HTTP_Method],
-        [Auth_Username],
-        [Auth_Password],
-        [Auth_ClientId],
-        [Auth_ClientSecret],
-        [Auth_Scope],
-        [Auth_GrantType],
-        [Auth_RequestBody],
-        [Token_Field_Path],
-        [Expiry_Field_Path],
-        [Is_Active]
-    FROM [dbo].[API_Authentication]
-    WHERE [API_Id] = @API_Id AND [Is_Active] = 1;
 END
 GO
 
@@ -130,10 +104,10 @@ BEGIN
 
     INSERT INTO [dbo].[API_Request_Log]
         ([API_Id], [Request_Data_Id], [Request_Url], [Request_Method],
-         [Request_Headers], [Request_Body], [Batch_Id])
+         [Request_Headers], [Request_Body], [Batch_Id], [Request_Time])
     VALUES
         (@API_Id, @Request_Data_Id, @Request_Url, @Request_Method,
-         @Request_Headers, @Request_Body, @Batch_Id);
+         @Request_Headers, @Request_Body, @Batch_Id, GETDATE());
 
     SELECT SCOPE_IDENTITY() AS [Request_Log_Id];
 END
@@ -161,10 +135,10 @@ BEGIN
 
     INSERT INTO [dbo].[API_Response_Log]
         ([Request_Log_Id], [API_Id], [HTTP_Status_Code], [Response_Body],
-         [Is_Success], [Error_Message], [Duration_Ms])
+         [Is_Success], [Error_Message], [Duration_Ms], [Response_Time])
     VALUES
         (@Request_Log_Id, @API_Id, @HTTP_Status_Code, @Response_Body,
-         @Is_Success, @Error_Message, @Duration_Ms);
+         @Is_Success, @Error_Message, @Duration_Ms, GETDATE());
 
     SELECT SCOPE_IDENTITY() AS [Response_Log_Id];
 END
@@ -281,9 +255,9 @@ BEGIN
     SET NOCOUNT ON;
 
     INSERT INTO [dbo].[API_Error_Log]
-        ([API_Id], [Error_Source], [Error_Message], [Stack_Trace])
+        ([API_Id], [Error_Source], [Error_Message], [Stack_Trace], [Logged_At])
     VALUES
-        (@API_Id, @Error_Source, @Error_Message, @Stack_Trace);
+        (@API_Id, @Error_Source, @Error_Message, @Stack_Trace, GETDATE());
 END
 GO
 
